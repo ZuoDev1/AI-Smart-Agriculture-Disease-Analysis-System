@@ -1,0 +1,22 @@
+# Data source configuration template.
+# Copy this file to config.yaml and replace placeholders as needed.
+sources:
+  rss:
+    - name: PLACEHOLDER_TECH_SOURCE
+      url: https://example.com/tech/rss.xml
+      category: tech
+    - name: PLACEHOLDER_FINANCE_SOURCE
+      url: https://example.com/finance/rss.xml
+      category: finance
+
+  local:
+    - name: comments_sample
+      path: data/samples/comments.csv
+      type: comment
+    - name: news_sample
+      path: data/samples/news_samples.csv
+      type: news
+
+output:
+  dir: data/raw
+  format: json

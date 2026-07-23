@@ -1,0 +1,38 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+docker-compose.yml
+java/src/main/resources/application.yml
+python/crawler/config.yaml
+
+# Java / Maven
+target/
+java/target/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+python/.venv/
+python/ml/saved_models/*.pt
+python/ml/saved_models/*.pkl
+python/data/raw/*.json
+
+# Node / Vue
+node_modules/
+vue/node_modules/
+dist/
+vue/dist/
+
+# Logs
+*.log
