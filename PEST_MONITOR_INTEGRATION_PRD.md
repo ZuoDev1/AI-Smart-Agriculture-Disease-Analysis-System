@@ -9,7 +9,7 @@
 
 现在需要把两者融合为一个统一的「病虫害防治智能监测与决策支持系统」。融合后的主项目以项目 B 舆情分析系统为基础，直接修改项目 B 的前端、后端、数据库和业务命名，使其从通用舆情分析系统升级为农业病虫害监测与决策支持平台。
 
-本次需求的关键修正是：**项目 B 可以直接修改，不需要只新增不改原文件；数据库也不沿用旧表，而是面向新业务重新建一套新表。** 项目 A 仍作为 Python 模型能力来源，建议通过独立 FastAPI 服务方式接入，避免 Java 直接加载 PyTorch 模型。
+本次需求的关键修正是：**项目 B 可以直接修改，不需要只新增不改原文件；数据库也不沿用旧表，而是面向新业务重新建一套新表。** 项目 A 仅作为已训练模型、配置和元数据来源，不再修改项目 A 的 `code/` 目录；项目 B 只通过 HTTP API 调用病害识别能力，避免 Java 直接加载 PyTorch 模型。
 
 ## Solution
 
@@ -20,7 +20,7 @@
 3. 后端直接修改现有 Spring Boot 工程，在原有 `com.textanalysis` 包结构下新增/改造 Controller、Service、Mapper、Entity、DTO。
 4. 数据库不再受旧 `text_analysis` 表结构约束，重建新的业务库和新表，保留用户、文本分析、采集、预警、LLM 报告、病害识别等统一业务对象。
 5. Python 文本分析服务继续作为项目 B 的文本 ML 服务。
-6. Python 病害识别服务作为独立 FastAPI 服务运行，Spring Boot 通过 HTTP 调用。
+6. Python 病害识别服务作为独立 FastAPI 服务运行，Spring Boot 通过 HTTP 调用；该服务适配层放在项目 B 或独立适配目录中，不写入项目 A 的 `code/`。
 7. DeepSeek/兼容 OpenAI 的 LLM 能力继续由 Spring Boot 的 LLM 服务封装，用于生成农业病虫害综合报告。
 8. 第一阶段优先保证本机可运行和功能闭环，不强制 Docker 化。
 
@@ -81,12 +81,15 @@
   - 如果需要最大程度复用现有后端逻辑，可在新库中重建兼容旧模块的表，再新增病害业务表。
   - 如果希望业务命名彻底统一，可重命名/重构旧表到农业语义表，但需要同步修改 Mapper 和 Service。
 - 第一阶段建议采用“新库 + 兼容旧模块表 + 新增病害表”的低风险路线：既满足重建数据库，也降低一次性重构成本。
-- 项目 A 不应被 Java 直接调用模型权重；病害模型应通过 Python FastAPI 服务暴露能力。
+- 项目 A 的 `code/` 目录不再修改、不新增、不删除文件。
+- 不再采用旧 plan 中“新增 `code/app/disease_api.py`”的方案。
+- 项目 A 不应被 Java 直接调用模型权重；病害模型应通过独立 Python FastAPI 服务暴露能力。
+- 病害识别 FastAPI 适配层应放在项目 B 的 Python 目录、融合项目的新服务目录，或作为外部独立服务；它可以只读加载项目 A 的 config、weights 和 metadata。
 - 病害识别 FastAPI 建议运行在 `8001`，避免与项目 B 原文本分析 Python 服务 `8000` 冲突。
 - Spring Boot 通过配置项读取病害识别服务地址，例如 `disease-api.base-url`。
 - 病害类别种子数据来自项目 A 的类别映射和防治知识 JSON。
 - 病害识别模型固定使用最新蒸馏后的学生模型：27 类 common mixed pretrained augmentation distill student。
-- Python 病害识别服务启动时固定加载：
+- Python 病害识别服务启动时以只读方式加载：
   - config：`code/config/config_common_mixed_pretrained_aug.yaml`
   - weights：`code/outputs/common_mixed_pretrained_aug/weights/distill/best.pt`
   - class metadata：`code/data/common_class_indices.json`
@@ -313,5 +316,5 @@
 - 原 plan 中“项目 B 原有代码不动”的约束已经被用户修正：现在可以直接改项目 B。
 - 原 plan 中“新建独立数据库不碰 B 原有数据库”的方向保留，但进一步明确为：数据库表需要按新融合系统重新建，不必受旧 schema 限制。
 - 实施时建议先提交数据库 schema 和病害识别最小闭环，再逐步改造仪表盘、新闻监测和综合报告。
-- 项目 A 模型侧建议保持服务化边界，避免把 PyTorch runtime 塞进 Java 进程。
+- 项目 A 模型侧保持只读服务化边界，避免把 PyTorch runtime 塞进 Java 进程，也避免继续改动项目 A 代码。
 - 本次融合已经确定使用最新 27 类泛化增强蒸馏学生模型。数据库种子数据必须导入 `common_class_indices.json` 和 `common_treatment_guide.json`，不使用 38 类 `class_indices.json` 和 `treatment_guide.json` 作为在线系统类别表。
