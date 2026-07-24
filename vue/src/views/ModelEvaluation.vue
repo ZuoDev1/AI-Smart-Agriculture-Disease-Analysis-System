@@ -1,19 +1,17 @@
 <template>
   <div class="model-page">
-    <el-card shadow="hover">
+    <el-card shadow="hover" class="overview-card">
       <template #header>
         <div class="card-header">
-          <span>已完成模型实验</span>
-          <el-tag type="success">当前接入：蒸馏学生模型</el-tag>
+          <div>
+            <span>已完成模型实验</span>
+            <p>当前 Web 系统已接入 Python 侧训练完成的蒸馏学生模型</p>
+          </div>
+          <el-tag type="success" effect="dark">当前接入：蒸馏学生模型</el-tag>
         </div>
       </template>
-      <el-alert
-        title="这里展示的是 Python 侧已经训练完成并接入系统的病害识别模型，不提供 Web 端重新训练入口。"
-        type="info"
-        show-icon
-        :closable="false"
-      />
-      <el-descriptions :column="3" border style="margin-top:16px">
+
+      <el-descriptions :column="3" border>
         <el-descriptions-item label="模型角色">Student / Distill</el-descriptions-item>
         <el-descriptions-item label="识别类别">27 类</el-descriptions-item>
         <el-descriptions-item label="测试集">PlantDoc test</el-descriptions-item>
@@ -26,7 +24,7 @@
       </el-descriptions>
     </el-card>
 
-    <el-row :gutter="20" style="margin-top:20px">
+    <el-row :gutter="20" class="section-row">
       <el-col :span="12">
         <el-card shadow="hover">
           <template #header><span>泛化能力对比</span></template>
@@ -36,7 +34,7 @@
       <el-col :span="12">
         <el-card shadow="hover">
           <template #header><span>关键实验结论</span></template>
-          <el-timeline>
+          <el-timeline class="experiment-timeline">
             <el-timeline-item type="danger" timestamp="PV-only baseline">
               PlantVillage 标准图像训练后直接迁移到 PlantDoc，准确率约 12.77%，说明真实场景泛化不足。
             </el-timeline-item>
@@ -54,7 +52,7 @@
       </el-col>
     </el-row>
 
-    <el-row :gutter="20" style="margin-top:20px">
+    <el-row :gutter="20" class="section-row">
       <el-col :span="14">
         <el-card shadow="hover">
           <template #header><span>类别表现摘录</span></template>
@@ -68,14 +66,26 @@
         </el-card>
       </el-col>
       <el-col :span="10">
-        <el-card shadow="hover">
-          <template #header><span>可视化入口说明</span></template>
-          <div class="info">
-            <p><b>病灶热力图：</b>在「病害识别」页面打开 Grad-CAM 开关，上传图片后可查看模型关注区域。</p>
-            <p><b>混淆矩阵：</b>Python 评估脚本已输出到项目 A 的 evaluation 目录，可用于论文和报告插图。</p>
-            <p><b>当前权重：</b><code>F:\F\F\xxq6\code\outputs\common_mixed_pretrained_aug\weights\distill\best.pt</code></p>
-            <p><b>当前配置：</b><code>F:\F\F\xxq6\code\config\config_common_mixed_pretrained_aug.yaml</code></p>
-          </div>
+        <el-card shadow="hover" class="matrix-card">
+          <template #header>
+            <div class="card-header compact">
+              <span>蒸馏模型混淆矩阵</span>
+              <el-tag size="small" type="info">PlantDoc test</el-tag>
+            </div>
+          </template>
+          <el-image
+            class="confusion-image"
+            src="/model/distill_confusion_matrix.png"
+            alt="蒸馏学生模型在 PlantDoc test 上的混淆矩阵"
+            fit="contain"
+            lazy
+            :preview-src-list="['/model/distill_confusion_matrix.png']"
+            preview-teleported
+          >
+            <template #error>
+              <el-empty description="混淆矩阵图片未找到" />
+            </template>
+          </el-image>
         </el-card>
       </el-col>
     </el-row>
@@ -120,15 +130,27 @@ function renderAccuracyChart() {
   chart.setOption({
     tooltip: { trigger: 'axis', formatter: '{b}: {c}%' },
     grid: { left: 50, right: 20, top: 25, bottom: 70 },
-    xAxis: { type: 'category', data: experiments.map(item => item.name), axisLabel: { rotate: 20 } },
-    yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } },
+    xAxis: {
+      type: 'category',
+      data: experiments.map(item => item.name),
+      axisLabel: { rotate: 18, color: '#64748b' },
+      axisLine: { lineStyle: { color: '#cbd5e1' } }
+    },
+    yAxis: {
+      type: 'value',
+      max: 100,
+      axisLabel: { formatter: '{value}%', color: '#64748b' },
+      splitLine: { lineStyle: { color: '#e2e8f0' } }
+    },
     series: [{
       type: 'bar',
       data: experiments.map(item => item.accuracy),
+      barWidth: 54,
       itemStyle: {
-        color: params => ['#f56c6c', '#409eff', '#67c23a'][params.dataIndex]
+        borderRadius: [6, 6, 0, 0],
+        color: params => ['#dc2626', '#166534', '#22c55e'][params.dataIndex]
       },
-      label: { show: true, position: 'top', formatter: '{c}%' }
+      label: { show: true, position: 'top', formatter: '{c}%', color: '#334155' }
     }]
   })
 }
@@ -139,16 +161,31 @@ function resizeChart() {
 </script>
 
 <style scoped>
-.card-header { display: flex; justify-content: space-between; align-items: center; }
+.model-page { min-width: 980px; }
+.section-row { margin-top: 20px; }
+.card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.card-header p { margin-top: 3px; color: #64748b; font-size: 12px; font-weight: 400; }
+.card-header.compact { align-items: center; }
+.overview-card :deep(.el-descriptions__label) {
+  background: #f1f5f3;
+  color: #334155;
+  font-weight: 700;
+}
+.overview-card :deep(.el-descriptions__content) {
+  color: #1f2937;
+}
 .chart { height: 320px; }
-.info p { margin-bottom: 12px; font-size: 13px; color: #606266; line-height: 1.7; }
-.info code {
-  display: inline-block;
-  max-width: 100%;
-  padding: 2px 6px;
-  background: #f5f7fa;
-  border-radius: 4px;
-  color: #303133;
-  word-break: break-all;
+.experiment-timeline { padding: 6px 8px 0; }
+.matrix-card :deep(.el-card__body) {
+  padding: 12px;
+}
+.confusion-image {
+  width: 100%;
+  height: 355px;
+  display: block;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  cursor: zoom-in;
 }
 </style>

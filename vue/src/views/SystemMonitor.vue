@@ -79,11 +79,11 @@ async function refresh() {
   margin: 0 auto 8px;
   border-radius: 8px;
   background: #eef5ff;
-  color: #409eff;
+  color: #166534;
   font-weight: 700;
 }
-.svc-icon.UP { background: #f0f9eb; color: #67c23a; }
-.svc-icon.DOWN { background: #fef0f0; color: #f56c6c; }
+.svc-icon.UP { background: #dcfce7; color: #16a34a; }
+.svc-icon.DOWN { background: #fef2f2; color: #dc2626; }
 .svc-name { font-size: 16px; font-weight: bold; margin-bottom: 8px; }
 .svc-detail { font-size: 12px; color: #909399; margin-top: 8px; min-height: 18px; }
 .card-header { display: flex; justify-content: space-between; align-items: center; }

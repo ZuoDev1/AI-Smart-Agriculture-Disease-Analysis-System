@@ -159,7 +159,7 @@ function formatTime(t) {
 <style scoped>
 .card-header { display: flex; justify-content: space-between; align-items: center; }
 .task-detail { font-size: 13px; color: #909399; }
-.error-msg { font-size: 12px; color: #f56c6c; white-space: pre-wrap; }
+.error-msg { font-size: 12px; color: #dc2626; white-space: pre-wrap; }
 .info-text p { margin-bottom: 8px; font-size: 13px; color: #606266; line-height: 1.6; }
 .tip { color: #e6a23c; margin-top: 12px; }
 </style>

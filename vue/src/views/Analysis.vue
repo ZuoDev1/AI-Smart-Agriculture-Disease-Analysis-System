@@ -104,7 +104,7 @@ const riskType = computed(() => {
 
 const riskColor = computed(() => {
   const value = result.value?.sentiment
-  return { positive: '#67c23a', negative: '#f56c6c', neutral: '#e6a23c' }[value] || '#409eff'
+  return { positive: '#16a34a', negative: '#dc2626', neutral: '#d97706' }[value] || '#166534'
 })
 
 async function handlePreprocess() {
@@ -164,7 +164,7 @@ function renderProbChart() {
     series: [{
       type: 'bar',
       data: Object.values(probs).map(v => Number(v * 100).toFixed(1)),
-      itemStyle: { color: '#409eff' }
+      itemStyle: { color: '#166534' }
     }]
   })
 }

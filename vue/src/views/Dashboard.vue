@@ -109,10 +109,10 @@ const healthDistribution = ref([])
 const recentRecords = ref([])
 const lowConfidenceRecords = ref([])
 const statCards = ref([
-  { title: '累计识别', value: 0, icon: 'Picture', color: '#409eff' },
-  { title: '疑似病害', value: 0, icon: 'Warning', color: '#f56c6c' },
-  { title: '健康样本', value: 0, icon: 'CircleCheck', color: '#67c23a' },
-  { title: '平均置信度', value: '0%', icon: 'DataLine', color: '#626aef' }
+  { title: '累计识别', value: 0, icon: 'Picture', color: '#166534' },
+  { title: '疑似病害', value: 0, icon: 'Warning', color: '#dc2626' },
+  { title: '健康样本', value: 0, icon: 'CircleCheck', color: '#16a34a' },
+  { title: '平均置信度', value: '0%', icon: 'DataLine', color: '#0f766e' }
 ])
 
 const hasDiseaseData = computed(() => diseaseDistribution.value.some(item => Number(item.value || item.count || 0) > 0))
@@ -174,7 +174,7 @@ function initDiseaseChart(data) {
     series: [{
       type: 'bar',
       data: sorted.map(item => item.value),
-      itemStyle: { color: '#409eff' },
+      itemStyle: { color: '#166534' },
       label: { show: true, position: 'right' }
     }]
   })
@@ -187,7 +187,7 @@ function initHealthChart(data) {
   chart.setOption({
     tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
     legend: { bottom: 0 },
-    color: ['#67c23a', '#f56c6c'],
+    color: ['#16a34a', '#dc2626'],
     series: [{
       type: 'pie',
       radius: ['42%', '70%'],
@@ -217,7 +217,7 @@ function updateTrendChart(data) {
       smooth: true,
       areaStyle: { opacity: 0.15 },
       data: data.map(item => item.count || item.value || 0),
-      itemStyle: { color: '#409eff' }
+      itemStyle: { color: '#166534' }
     }]
   }, true)
 }

@@ -4,7 +4,7 @@
       <template #header>
         <div class="card-header">
           <div class="title-wrap">
-            <el-icon :size="22" color="#409eff"><ChatLineRound /></el-icon>
+            <img class="title-logo" src="/logo/logo_ai.jpg" alt="AI 助手 Logo" />
             <span>农业病害 AI 助手</span>
           </div>
           <div class="header-actions">
@@ -26,9 +26,7 @@
 
       <div ref="messageListRef" class="message-list">
         <div v-if="!messages.length" class="welcome">
-          <div class="welcome-icon">
-            <el-icon :size="40"><ChatDotRound /></el-icon>
-          </div>
+          <img class="welcome-logo" src="/logo/logo_ai.jpg" alt="农业病害 AI 助手 Logo" />
           <h3>你好，我是农业病害助手</h3>
           <p>可以围绕病害识别结果、症状判断、田间防治、低置信度复核和系统使用进行问答。</p>
           <div class="quick-prompts">
@@ -47,7 +45,7 @@
           >
             <div class="avatar">
               <el-icon v-if="msg.role === 'user'"><User /></el-icon>
-              <el-icon v-else><Cpu /></el-icon>
+              <img v-else src="/logo/logo_ai.jpg" alt="AI 助手" />
             </div>
             <div class="bubble">
               <div class="bubble-role">{{ msg.role === 'user' ? '我' : 'AI 助手' }}</div>
@@ -60,7 +58,7 @@
             </div>
           </div>
           <div v-if="loading" class="message-row assistant">
-            <div class="avatar"><el-icon><Cpu /></el-icon></div>
+            <div class="avatar"><img src="/logo/logo_ai.jpg" alt="AI 助手" /></div>
             <div class="bubble">
               <div class="bubble-role">AI 助手</div>
               <div class="bubble-content typing">
@@ -163,64 +161,69 @@ async function scrollToBottom() {
 </script>
 
 <style scoped>
-.chat-page { max-width: 960px; margin: 0 auto; }
+.chat-page { max-width: 980px; margin: 0 auto; }
 .chat-card :deep(.el-card__body) {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 160px);
+  height: calc(100vh - 170px);
   min-height: 560px;
   padding: 0 20px 20px;
 }
 .card-header { display: flex; justify-content: space-between; align-items: center; }
-.title-wrap { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.title-wrap { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+.title-logo { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .message-list { flex: 1; overflow-y: auto; padding: 16px 0; margin-bottom: 8px; }
-.messages-inner { max-width: 800px; margin: 0 auto; }
+.messages-inner { max-width: 820px; margin: 0 auto; }
 .welcome {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: 360px; color: #606266; text-align: center;
+  min-height: 360px; color: #475569; text-align: center;
 }
-.welcome-icon {
-  width: 72px; height: 72px; border-radius: 50%;
-  background: linear-gradient(135deg, #ecf5ff, #d9ecff);
-  display: flex; align-items: center; justify-content: center;
-  color: #409eff; margin-bottom: 8px;
+.welcome-logo {
+  width: 78px;
+  height: 78px;
+  border-radius: 18px;
+  object-fit: cover;
+  box-shadow: 0 16px 38px rgba(22, 101, 52, 0.20);
 }
-.welcome h3 { margin: 12px 0 8px; color: #303133; font-size: 20px; }
-.welcome p { font-size: 14px; color: #909399; }
-.quick-prompts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 28px; max-width: 680px; }
+.welcome h3 { margin: 16px 0 8px; color: #0f172a; font-size: 20px; }
+.welcome p { font-size: 14px; color: #64748b; }
+.quick-prompts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 28px; max-width: 700px; }
 .message-row { display: flex; gap: 12px; margin-bottom: 20px; }
 .message-row.user { flex-direction: row-reverse; }
 .avatar {
-  width: 38px; height: 38px; border-radius: 50%;
+  width: 40px; height: 40px; border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0; color: #fff; font-size: 18px;
+  overflow: hidden;
 }
-.message-row.user .avatar { background: linear-gradient(135deg, #409eff, #337ecc); }
-.message-row.assistant .avatar { background: linear-gradient(135deg, #67c23a, #529b2e); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.message-row.user .avatar { background: linear-gradient(135deg, #166534, #22c55e); }
+.message-row.assistant .avatar { background: #ecfdf5; border: 1px solid #bbf7d0; }
 .bubble {
   max-width: 72%;
   padding: 12px 16px;
   border-radius: 8px;
-  background: #f5f7fa;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
 }
-.message-row.user .bubble { background: #ecf5ff; }
-.bubble-role { font-size: 12px; color: #909399; margin-bottom: 6px; }
-.bubble-content { white-space: pre-wrap; line-height: 1.75; font-size: 14px; color: #303133; word-break: break-word; }
+.message-row.user .bubble { background: #eff6f2; border-color: #cce7d3; }
+.bubble-role { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+.bubble-content { white-space: pre-wrap; line-height: 1.75; font-size: 14px; color: #1f2937; word-break: break-word; }
 .markdown-body { white-space: normal; }
 .markdown-body :deep(h1), .markdown-body :deep(h2), .markdown-body :deep(h3) { margin: 8px 0; font-size: 16px; }
 .markdown-body :deep(ul) { padding-left: 20px; margin: 6px 0; }
 .markdown-body :deep(code) { background: #eef2f7; padding: 2px 5px; border-radius: 4px; }
 .typing { display: flex; gap: 5px; align-items: center; height: 20px; }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: #909399; animation: blink 1.2s infinite; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; animation: blink 1.2s infinite; }
 .dot:nth-child(2) { animation-delay: 0.2s; }
 .dot:nth-child(3) { animation-delay: 0.4s; }
 @keyframes blink {
   0%, 80%, 100% { opacity: 0.3; transform: scale(0.85); }
   40% { opacity: 1; transform: scale(1); }
 }
-.input-area { border-top: 1px solid #ebeef5; padding-top: 16px; max-width: 800px; margin: 0 auto; width: 100%; }
+.input-area { border-top: 1px solid #dbe7df; padding-top: 16px; max-width: 820px; margin: 0 auto; width: 100%; }
 .input-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
-.hint { font-size: 12px; color: #c0c4cc; }
+.hint { font-size: 12px; color: #94a3b8; }
 </style>

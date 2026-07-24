@@ -114,5 +114,5 @@ function formatTime(t) {
 .alert-content { margin-top: 6px; color: #606266; font-size: 13px; }
 .info p { margin-bottom: 10px; font-size: 13px; color: #606266; line-height: 1.6; }
 .tip { color: #e6a23c; }
-.unread-count { font-size: 48px; font-weight: bold; color: #f56c6c; text-align: center; padding: 20px; }
+.unread-count { font-size: 48px; font-weight: bold; color: #dc2626; text-align: center; padding: 20px; }
 </style>
