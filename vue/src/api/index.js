@@ -73,4 +73,22 @@ export const getLlmConfig = () => api.get('/llm/config')
 export const sendChatMessage = (messages) => api.post('/llm/chat', { messages })
 export const getMonitorStatus = () => api.get('/monitor/status')
 
+export const recognizeDisease = (file, gradcam = false) => {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('gradcam', gradcam)
+  return api.post('/disease/recognize', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+}
+export const getDiseaseClasses = () => api.get('/disease/classes')
+export const getDiseaseHistory = (params) => api.get('/disease/history', { params })
+export const getDiseaseDetail = (id) => api.get(`/disease/detail/${id}`)
+export const exportDiseaseRecord = async (id) => {
+  const token = localStorage.getItem('token')
+  const res = await axios.get(`/api/disease/export/${id}`, {
+    responseType: 'blob',
+    headers: token ? { Authorization: `Bearer ${token}` } : {}
+  })
+  return res.data
+}
+
 export default api

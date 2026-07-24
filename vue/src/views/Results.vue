@@ -3,15 +3,15 @@
     <el-card shadow="hover">
       <template #header>
         <div class="card-header">
-          <span>分析结果列表</span>
+          <span>农业文本研判记录</span>
           <div class="filters">
-            <el-select v-model="filter.category" placeholder="分类" clearable @change="loadData">
+            <el-select v-model="filter.category" placeholder="主题" clearable @change="loadData">
               <el-option v-for="c in categories" :key="c" :label="c" :value="c" />
             </el-select>
-            <el-select v-model="filter.sentiment" placeholder="情感" clearable @change="loadData">
-              <el-option label="正面" value="positive" />
-              <el-option label="负面" value="negative" />
-              <el-option label="中性" value="neutral" />
+            <el-select v-model="filter.risk" placeholder="风险倾向" clearable @change="loadData">
+              <el-option label="低风险" value="positive" />
+              <el-option label="高风险" value="negative" />
+              <el-option label="需复核" value="neutral" />
             </el-select>
             <el-button @click="handleExport" type="success">导出 CSV</el-button>
             <el-button @click="loadData" :icon="'Refresh'">刷新</el-button>
@@ -22,25 +22,25 @@
       <el-table :data="list" stripe v-loading="loading">
         <el-table-column prop="title" label="标题" show-overflow-tooltip min-width="180" />
         <el-table-column prop="content" label="内容" show-overflow-tooltip min-width="250" />
-        <el-table-column prop="category" label="分类" width="90">
+        <el-table-column prop="category" label="主题" width="100">
           <template #default="{ row }">
             <el-tag size="small">{{ row.category }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="sentiment" label="情感" width="90">
+        <el-table-column prop="sentiment" label="风险倾向" width="100">
           <template #default="{ row }">
-            <el-tag :type="sentimentType(row.sentiment)" size="small">
-              {{ sentimentLabel(row.sentiment) }}
+            <el-tag :type="riskType(row.sentiment)" size="small">
+              {{ riskLabel(row.sentiment) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="categoryConfidence" label="分类置信度" width="110">
+        <el-table-column prop="categoryConfidence" label="主题置信度" width="110">
           <template #default="{ row }">
-            {{ (row.categoryConfidence * 100).toFixed(1) }}%
+            {{ percent(row.categoryConfidence) }}%
           </template>
         </el-table-column>
         <el-table-column prop="keywords" label="关键词" width="180" show-overflow-tooltip />
-        <el-table-column prop="analyzedAt" label="分析时间" width="170">
+        <el-table-column prop="analyzedAt" label="研判时间" width="170">
           <template #default="{ row }">{{ formatTime(row.analyzedAt) }}</template>
         </el-table-column>
       </el-table>
@@ -60,17 +60,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getResults, exportResults } from '../api'
+import { exportResults, getResults } from '../api'
 
 const list = ref([])
 const total = ref(0)
 const page = ref(1)
 const size = ref(10)
 const loading = ref(false)
-const filter = ref({ category: '', sentiment: '' })
-const categories = ['科技', '财经', '体育', '娱乐', '教育', '健康', '社会']
+const filter = ref({ category: '', risk: '' })
+const categories = ['病害资讯', '防治建议', '田间巡检', '农业政策', '市场动态', '技术资料', '其他']
 
 onMounted(() => loadData())
 
@@ -78,9 +78,10 @@ async function loadData() {
   loading.value = true
   try {
     const data = await getResults({
-      page: page.value, size: size.value,
+      page: page.value,
+      size: size.value,
       category: filter.value.category || undefined,
-      sentiment: filter.value.sentiment || undefined
+      sentiment: filter.value.risk || undefined
     })
     list.value = data.list
     total.value = data.total
@@ -91,29 +92,32 @@ async function loadData() {
   }
 }
 
-function sentimentType(s) {
-  return { positive: 'success', negative: 'danger', neutral: 'info' }[s] || 'info'
+function riskType(value) {
+  return { positive: 'success', negative: 'danger', neutral: 'warning' }[value] || 'info'
 }
 
-function sentimentLabel(s) {
-  return { positive: '正面', negative: '负面', neutral: '中性' }[s] || s
+function riskLabel(value) {
+  return { positive: '低风险', negative: '高风险', neutral: '需复核' }[value] || value
+}
+
+function percent(value) {
+  return Math.round(Number(value || 0) * 1000) / 10
 }
 
 function formatTime(t) {
-  if (!t) return ''
-  return t.replace('T', ' ').substring(0, 19)
+  return t ? String(t).replace('T', ' ').substring(0, 19) : ''
 }
 
 async function handleExport() {
   try {
     const blob = await exportResults({
       category: filter.value.category || undefined,
-      sentiment: filter.value.sentiment || undefined
+      sentiment: filter.value.risk || undefined
     })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'analysis_results.csv'
+    a.download = 'agri_text_records.csv'
     a.click()
     ElMessage.success('导出成功')
   } catch (e) {

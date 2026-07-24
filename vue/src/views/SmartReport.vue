@@ -5,23 +5,23 @@
         <el-card ref="reportCardRef" shadow="hover">
           <template #header>
             <div class="card-header">
-              <span>AI 舆情智能解读</span>
+              <span>病害智能解读</span>
               <el-button type="primary" :loading="loading" @click="generate">
                 生成分析报告
               </el-button>
             </div>
           </template>
           <el-alert v-if="report" :title="sourceLabel" :type="sourceType" show-icon :closable="false" style="margin-bottom:16px" />
-          <div v-if="report" class="report-content">{{ report }}</div>
-          <el-empty v-else description="点击生成，获取基于统计数据的智能舆情报告" />
+          <div v-if="report" class="report-content markdown-body" v-html="renderMarkdown(report)" />
+          <el-empty v-else description="点击生成，获取基于病害识别记录的分析报告" />
         </el-card>
       </el-col>
       <el-col :span="10">
         <el-card shadow="hover">
           <template #header><span>技术说明</span></template>
           <div class="info">
-            <p><b>规则引擎模式</b>（默认）：基于统计数据自动生成报告，无需 API Key</p>
-            <p><b>大模型模式</b>：配置 DeepSeek/Qwen/OpenAI 兼容 API 后启用深度解读</p>
+            <p><b>规则引擎模式：</b>基于识别次数、健康/病害占比、Top 病害和低置信度记录自动生成报告。</p>
+            <p><b>大模型模式：</b>配置 DeepSeek/Qwen/OpenAI 兼容 API 后，可生成更自然的防治分析。</p>
             <p>配置方式：修改 <code>java/application.yml</code></p>
             <pre class="code">llm:
   enabled: true
@@ -51,9 +51,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { generateLlmReport, getLlmReports } from '../api'
+import { renderMarkdown } from '../utils/markdown'
 
 const loading = ref(false)
 const report = ref('')
@@ -63,7 +64,7 @@ const activeReportId = ref(null)
 const reportCardRef = ref(null)
 
 const sourceLabel = computed(() => ({
-  llm: '由大语言模型 (LLM) 生成',
+  llm: '由大语言模型生成',
   rule_engine: '由规则引擎生成',
   rule_fallback: 'LLM 调用失败，已降级为规则引擎',
   history: '历史报告'
@@ -72,7 +73,11 @@ const sourceLabel = computed(() => ({
 const sourceType = computed(() => reportSource.value === 'llm' ? 'success' : 'info')
 
 onMounted(async () => {
-  try { history.value = await getLlmReports() } catch (e) { /* ignore */ }
+  try {
+    history.value = await getLlmReports()
+  } catch (e) {
+    // ignore
+  }
 })
 
 async function generate() {
@@ -114,13 +119,20 @@ function previewText(content) {
 }
 
 function formatTime(t) {
-  return t ? t.replace('T', ' ').substring(0, 16) : ''
+  return t ? String(t).replace('T', ' ').substring(0, 16) : ''
 }
 </script>
 
 <style scoped>
 .card-header { display: flex; justify-content: space-between; align-items: center; }
-.report-content { white-space: pre-wrap; line-height: 1.8; color: #303133; font-size: 14px; }
+.report-content { line-height: 1.8; color: #303133; font-size: 14px; }
+.markdown-body :deep(h1), .markdown-body :deep(h2), .markdown-body :deep(h3) {
+  margin: 12px 0 8px;
+  font-size: 18px;
+}
+.markdown-body :deep(ul) { padding-left: 22px; margin: 6px 0; }
+.markdown-body :deep(li) { margin: 4px 0; }
+.markdown-body :deep(code) { background: #eef2f7; padding: 2px 5px; border-radius: 4px; }
 .info p { margin-bottom: 10px; font-size: 13px; color: #606266; line-height: 1.6; }
 .code { background: #f5f7fa; padding: 12px; border-radius: 6px; font-size: 12px; overflow-x: auto; }
 .history-preview { font-size: 13px; color: #909399; margin-bottom: 4px; }

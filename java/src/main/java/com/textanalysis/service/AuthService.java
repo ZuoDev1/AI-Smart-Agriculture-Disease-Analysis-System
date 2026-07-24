@@ -28,7 +28,7 @@ public class AuthService {
         result.put("token", token);
         result.put("userId", user.getId());
         result.put("username", user.getUsername());
-        result.put("nickname", user.getNickname());
+        result.put("nickname", safeDisplayName(user));
         result.put("role", user.getRole());
         return result;
     }
@@ -41,8 +41,20 @@ public class AuthService {
         Map<String, Object> result = new HashMap<>();
         result.put("userId", user.getId());
         result.put("username", user.getUsername());
-        result.put("nickname", user.getNickname());
+        result.put("nickname", safeDisplayName(user));
         result.put("role", user.getRole());
         return result;
+    }
+
+    private String safeDisplayName(SysUser user) {
+        String fallback = "admin".equals(user.getUsername()) ? "系统管理员" : user.getUsername();
+        String nickname = user.getNickname();
+        if (nickname == null || nickname.isBlank()) {
+            return fallback;
+        }
+        if (nickname.matches("[\\p{IsHan}A-Za-z0-9_\\-\\s]+")) {
+            return nickname;
+        }
+        return fallback;
     }
 }

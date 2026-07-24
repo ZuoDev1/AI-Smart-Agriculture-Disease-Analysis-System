@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.textanalysis.mapper.DiseaseClassMapper">
+    <insert id="insert" parameterType="com.textanalysis.entity.DiseaseClass" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO disease_class(
+            model_key, class_set, class_id, original_class_id, name_zh, name_en,
+            folder_name, plantdoc_folder, experiment_status, symptoms, treatment, is_healthy
+        ) VALUES (
+            #{modelKey}, #{classSet}, #{classId}, #{originalClassId}, #{nameZh}, #{nameEn},
+            #{folderName}, #{plantdocFolder}, #{experimentStatus}, #{symptoms}, #{treatment}, #{isHealthy}
+        )
+    </insert>
+
+    <update id="updateByClassId" parameterType="com.textanalysis.entity.DiseaseClass">
+        UPDATE disease_class
+        SET class_set = #{classSet},
+            original_class_id = #{originalClassId},
+            name_zh = #{nameZh},
+            name_en = #{nameEn},
+            folder_name = #{folderName},
+            plantdoc_folder = #{plantdocFolder},
+            experiment_status = #{experimentStatus},
+            symptoms = #{symptoms},
+            treatment = #{treatment},
+            is_healthy = #{isHealthy}
+        WHERE model_key = #{modelKey} AND class_id = #{classId}
+    </update>
+
+    <select id="countByModelKey" resultType="int">
+        SELECT COUNT(*) FROM disease_class WHERE model_key = #{modelKey}
+    </select>
+
+    <select id="findAll" resultType="com.textanalysis.entity.DiseaseClass">
+        SELECT * FROM disease_class WHERE model_key = #{modelKey} ORDER BY class_id ASC
+    </select>
+
+    <select id="findByClassId" resultType="com.textanalysis.entity.DiseaseClass">
+        SELECT * FROM disease_class WHERE model_key = #{modelKey} AND class_id = #{classId}
+    </select>
+</mapper>

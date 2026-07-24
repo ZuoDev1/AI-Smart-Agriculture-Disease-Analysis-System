@@ -15,7 +15,7 @@ public class OpenApiConfig {
     public OpenAPI openAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("智能文本分类与情感分析系统 API")
+                        .title("智慧农业病害识别与分析系统 API")
                         .description("RESTful API 文档 - 支持 JWT 认证")
                         .version("1.0.0"))
                 .addSecurityItem(new SecurityRequirement().addList("Bearer"))

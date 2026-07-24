@@ -1,22 +1,29 @@
 package com.textanalysis.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.textanalysis.entity.*;
-import com.textanalysis.mapper.*;
+import com.textanalysis.entity.AnalysisResult;
+import com.textanalysis.entity.HotTopic;
+import com.textanalysis.entity.RawText;
+import com.textanalysis.mapper.AnalysisResultMapper;
+import com.textanalysis.mapper.HotTopicMapper;
+import com.textanalysis.mapper.RawTextMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.http.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -50,7 +57,7 @@ public class AnalysisService {
         } catch (ResourceAccessException e) {
             throw e;
         } catch (Exception e) {
-            throw new RuntimeException("文本分析失败: " + e.getMessage(), e);
+            throw new RuntimeException("农业文本研判失败: " + e.getMessage(), e);
         }
     }
 
@@ -97,7 +104,7 @@ public class AnalysisService {
                 updateHotTopics(keywords);
                 count++;
             } catch (Exception e) {
-                log.error("分析失败 textId={}: {}", rt.getId(), e.getMessage());
+                log.error("文本研判失败 textId={}: {}", rt.getId(), e.getMessage());
             }
         }
         return count;
@@ -202,9 +209,9 @@ public class AnalysisService {
             }
             return body;
         } catch (ResourceAccessException e) {
-            return emptyMetrics("Python ML 服务未启动，请先运行 python/start-ml.bat");
+            return emptyMetrics("Python 文本服务未启动。如不使用农业文本研判页，可忽略该提示。");
         } catch (Exception e) {
-            return emptyMetrics("获取模型指标失败: " + e.getMessage());
+            return emptyMetrics("获取文本模型指标失败: " + e.getMessage());
         }
     }
 
@@ -219,19 +226,26 @@ public class AnalysisService {
     public String exportCsv(String category, String sentiment) {
         List<AnalysisResult> list = analysisResultMapper.findAllForExport(category, sentiment);
         StringBuilder sb = new StringBuilder();
-        sb.append("\uFEFF"); // BOM for Excel UTF-8
-        sb.append("标题,内容,分类,分类置信度,情感,情感置信度,关键词,分析时间\n");
+        sb.append("\uFEFF");
+        sb.append("标题,内容,主题,主题置信度,风险倾向,风险置信度,关键词,研判时间\n");
         for (AnalysisResult ar : list) {
             sb.append(csvEscape(ar.getTitle())).append(',')
               .append(csvEscape(ar.getContent())).append(',')
               .append(csvEscape(ar.getCategory())).append(',')
               .append(ar.getCategoryConfidence()).append(',')
-              .append(csvEscape(ar.getSentiment())).append(',')
+              .append(csvEscape(toRiskLabel(ar.getSentiment()))).append(',')
               .append(ar.getSentimentConfidence()).append(',')
               .append(csvEscape(ar.getKeywords())).append(',')
               .append(ar.getAnalyzedAt()).append('\n');
         }
         return sb.toString();
+    }
+
+    private String toRiskLabel(String value) {
+        if ("positive".equals(value)) return "低风险";
+        if ("negative".equals(value)) return "高风险";
+        if ("neutral".equals(value)) return "需复核";
+        return value;
     }
 
     private String csvEscape(String val) {

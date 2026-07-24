@@ -17,14 +17,16 @@
     <el-row :gutter="20" style="margin-top: 20px">
       <el-col :span="12">
         <el-card shadow="hover">
-          <template #header><span>文本分类分布</span></template>
-          <div ref="categoryChart" class="chart"></div>
+          <template #header><span>病害类别分布 TOP10</span></template>
+          <div v-if="hasDiseaseData" ref="diseaseChart" class="chart"></div>
+          <el-empty v-else description="暂无识别记录" :image-size="90" />
         </el-card>
       </el-col>
       <el-col :span="12">
         <el-card shadow="hover">
-          <template #header><span>情感倾向分布</span></template>
-          <div ref="sentimentChart" class="chart"></div>
+          <template #header><span>健康 / 疑似病害占比</span></template>
+          <div v-if="hasHealthData" ref="healthChart" class="chart"></div>
+          <el-empty v-else description="暂无健康状态统计" :image-size="90" />
         </el-card>
       </el-col>
     </el-row>
@@ -34,11 +36,11 @@
         <el-card shadow="hover">
           <template #header>
             <div class="card-header">
-              <span>分析趋势</span>
+              <span>识别趋势</span>
               <el-select v-model="trendRange" size="small" style="width: 110px" @change="loadTrendData">
-                <el-option label="1天" value="day" />
-                <el-option label="一周" value="week" />
-                <el-option label="一个月" value="month" />
+                <el-option label="当天" value="day" />
+                <el-option label="近 7 天" value="week" />
+                <el-option label="近 30 天" value="month" />
               </el-select>
             </div>
           </template>
@@ -47,8 +49,20 @@
       </el-col>
       <el-col :span="10">
         <el-card shadow="hover">
-          <template #header><span>热点话题 TOP10</span></template>
-          <div ref="hotChart" class="chart"></div>
+          <template #header><span>低置信度复核队列</span></template>
+          <el-table :data="lowConfidenceRecords" size="small" height="320">
+            <el-table-column prop="predictedNameZh" label="识别类别" min-width="130" show-overflow-tooltip />
+            <el-table-column label="置信度" width="90">
+              <template #default="{ row }">{{ percent(row.confidence) }}%</template>
+            </el-table-column>
+            <el-table-column label="状态" width="80">
+              <template #default="{ row }">
+                <el-tag :type="row.isHealthy === 1 ? 'success' : 'danger'" size="small">
+                  {{ row.isHealthy === 1 ? '健康' : '病害' }}
+                </el-tag>
+              </template>
+            </el-table-column>
+          </el-table>
         </el-card>
       </el-col>
     </el-row>
@@ -56,8 +70,24 @@
     <el-row :gutter="20" style="margin-top: 20px">
       <el-col :span="24">
         <el-card shadow="hover">
-          <template #header><span>热点关键词词云</span></template>
-          <div ref="wordCloudChart" class="chart" style="height:360px"></div>
+          <template #header><span>最近识别记录</span></template>
+          <el-table :data="recentRecords" stripe size="small">
+            <el-table-column prop="originalFilename" label="图片文件" min-width="180" show-overflow-tooltip />
+            <el-table-column prop="predictedNameZh" label="识别类别" min-width="180" />
+            <el-table-column label="置信度" width="110">
+              <template #default="{ row }">{{ percent(row.confidence) }}%</template>
+            </el-table-column>
+            <el-table-column label="状态" width="90">
+              <template #default="{ row }">
+                <el-tag :type="row.isHealthy === 1 ? 'success' : 'danger'" size="small">
+                  {{ row.isHealthy === 1 ? '健康' : '疑似病害' }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="createdAt" label="时间" width="170">
+              <template #default="{ row }">{{ formatTime(row.createdAt) }}</template>
+            </el-table-column>
+          </el-table>
         </el-card>
       </el-col>
     </el-row>
@@ -65,76 +95,104 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import * as echarts from 'echarts'
-import 'echarts-wordcloud'
 import { getDashboardStats, getTrendData } from '../api'
 
-const categoryChart = ref(null)
-const sentimentChart = ref(null)
+const diseaseChart = ref(null)
+const healthChart = ref(null)
 const trendChart = ref(null)
-const hotChart = ref(null)
-const wordCloudChart = ref(null)
 const trendRange = ref('week')
 const trendLoading = ref(false)
-let trendChartInstance = null
+const diseaseDistribution = ref([])
+const healthDistribution = ref([])
+const recentRecords = ref([])
+const lowConfidenceRecords = ref([])
 const statCards = ref([
-  { title: '文本总量', value: 0, icon: 'Document', color: '#409eff' },
-  { title: '正面情感', value: 0, icon: 'CircleCheck', color: '#67c23a' },
-  { title: '负面情感', value: 0, icon: 'CircleClose', color: '#f56c6c' },
-  { title: '中性情感', value: 0, icon: 'Remove', color: '#909399' }
+  { title: '累计识别', value: 0, icon: 'Picture', color: '#409eff' },
+  { title: '疑似病害', value: 0, icon: 'Warning', color: '#f56c6c' },
+  { title: '健康样本', value: 0, icon: 'CircleCheck', color: '#67c23a' },
+  { title: '平均置信度', value: '0%', icon: 'DataLine', color: '#626aef' }
 ])
 
+const hasDiseaseData = computed(() => diseaseDistribution.value.some(item => Number(item.value || item.count || 0) > 0))
+const hasHealthData = computed(() => healthDistribution.value.some(item => Number(item.value || 0) > 0))
+
 let charts = []
-const sentimentMap = { positive: '正面', negative: '负面', neutral: '中性' }
-const colors = ['#5470c6','#91cc75','#fac858','#ee6666','#73c0de','#3ba272','#fc8452']
+let trendChartInstance = null
+const colors = ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de', '#3ba272', '#fc8452', '#9a60b4']
 
 onMounted(async () => {
-  try {
-    const data = await getDashboardStats()
-    statCards.value[0].value = data.totalTexts || 0
-
-    const sentDist = data.sentimentDistribution || []
-    sentDist.forEach(s => {
-      if (s.name === 'positive') statCards.value[1].value = s.value
-      if (s.name === 'negative') statCards.value[2].value = s.value
-      if (s.name === 'neutral') statCards.value[3].value = s.value
-    })
-
-    initCategoryChart(data.categoryDistribution || [])
-    initSentimentChart(sentDist)
-    initTrendChart()
-    await loadTrendData()
-    initHotChart(data.hotTopics || [])
-    initWordCloud(data.wordCloud || data.hotTopics || [])
-  } catch (e) {
-    console.error('加载统计数据失败', e)
-  }
+  await loadStats()
+  initTrendChart()
+  await loadTrendData()
+  window.addEventListener('resize', resizeCharts)
 })
 
-function initCategoryChart(data) {
-  const chart = echarts.init(categoryChart.value)
+onUnmounted(() => {
+  charts.forEach(chart => chart.dispose())
+  window.removeEventListener('resize', resizeCharts)
+})
+
+async function loadStats() {
+  try {
+    const data = await getDashboardStats()
+    statCards.value[0].value = data.totalRecords || 0
+    statCards.value[1].value = data.diseasedCount || 0
+    statCards.value[2].value = data.healthyCount || 0
+    statCards.value[3].value = percent(data.avgConfidence || 0) + '%'
+
+    diseaseDistribution.value = normalizeDistribution(data.diseaseDistributionForChart || data.topDiseases || [])
+    healthDistribution.value = normalizeDistribution(data.healthDistribution || [])
+    recentRecords.value = data.recentRecords || []
+    lowConfidenceRecords.value = data.lowConfidenceRecords || []
+
+    await nextTick()
+    if (hasDiseaseData.value) initDiseaseChart(diseaseDistribution.value)
+    if (hasHealthData.value) initHealthChart(healthDistribution.value)
+  } catch (e) {
+    console.error('加载病害统计失败', e)
+  }
+}
+
+function normalizeDistribution(data) {
+  return data.map(item => ({
+    name: item.name || item.predictedNameZh || item.predicted_name_zh || item.disease || '未知类别',
+    value: Number(item.value ?? item.count ?? 0)
+  }))
+}
+
+function initDiseaseChart(data) {
+  disposeChart(diseaseChart.value)
+  const chart = echarts.init(diseaseChart.value)
+  const sorted = [...data].sort((a, b) => a.value - b.value)
   chart.setOption({
-    tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
-    legend: { bottom: 0 },
-    color: colors,
+    tooltip: { trigger: 'axis' },
+    grid: { left: 110, right: 30, top: 20, bottom: 30 },
+    xAxis: { type: 'value', minInterval: 1 },
+    yAxis: { type: 'category', data: sorted.map(item => item.name) },
     series: [{
-      type: 'pie', radius: ['40%', '70%'], center: ['50%', '45%'],
-      data: data.map(d => ({ name: d.name, value: d.value })),
-      emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,.2)' } }
+      type: 'bar',
+      data: sorted.map(item => item.value),
+      itemStyle: { color: '#409eff' },
+      label: { show: true, position: 'right' }
     }]
   })
   charts.push(chart)
 }
 
-function initSentimentChart(data) {
-  const chart = echarts.init(sentimentChart.value)
+function initHealthChart(data) {
+  disposeChart(healthChart.value)
+  const chart = echarts.init(healthChart.value)
   chart.setOption({
-    tooltip: { trigger: 'item' },
-    color: ['#67c23a', '#f56c6c', '#909399'],
+    tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+    legend: { bottom: 0 },
+    color: ['#67c23a', '#f56c6c'],
     series: [{
-      type: 'pie', radius: '65%', center: ['50%', '50%'],
-      data: data.map(d => ({ name: sentimentMap[d.name] || d.name, value: d.value })),
+      type: 'pie',
+      radius: ['42%', '70%'],
+      center: ['50%', '45%'],
+      data,
       label: { formatter: '{b}\n{d}%' }
     }]
   })
@@ -142,6 +200,7 @@ function initSentimentChart(data) {
 }
 
 function initTrendChart() {
+  if (!trendChart.value) return
   trendChartInstance = echarts.init(trendChart.value)
   charts.push(trendChartInstance)
 }
@@ -150,12 +209,15 @@ function updateTrendChart(data) {
   if (!trendChartInstance) return
   trendChartInstance.setOption({
     tooltip: { trigger: 'axis' },
-    grid: { left: 50, right: 20, top: 20, bottom: 30 },
-    xAxis: { type: 'category', data: data.map(d => d.date) },
+    grid: { left: 50, right: 20, top: 25, bottom: 35 },
+    xAxis: { type: 'category', data: data.map(item => item.date || item.hour || item.name) },
     yAxis: { type: 'value', minInterval: 1 },
     series: [{
-      type: 'line', smooth: true, areaStyle: { opacity: 0.15 },
-      data: data.map(d => d.count), itemStyle: { color: '#409eff' }
+      type: 'line',
+      smooth: true,
+      areaStyle: { opacity: 0.15 },
+      data: data.map(item => item.count || item.value || 0),
+      itemStyle: { color: '#409eff' }
     }]
   }, true)
 }
@@ -166,57 +228,36 @@ async function loadTrendData() {
     const data = await getTrendData(trendRange.value)
     updateTrendChart(data || [])
   } catch (e) {
-    console.error('加载趋势数据失败', e)
+    console.error('加载识别趋势失败', e)
   } finally {
     trendLoading.value = false
   }
 }
 
-function initHotChart(data) {
-  const chart = echarts.init(hotChart.value)
-  const sorted = [...data].sort((a, b) => a.count - b.count)
-  chart.setOption({
-    tooltip: { trigger: 'axis' },
-    grid: { left: 80, right: 30 },
-    xAxis: { type: 'value' },
-    yAxis: { type: 'category', data: sorted.map(d => d.keyword) },
-    series: [{
-      type: 'bar', data: sorted.map(d => d.count),
-      itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
-        { offset: 0, color: '#83bff6' }, { offset: 1, color: '#188df0' }
-      ])}
-    }]
-  })
-  charts.push(chart)
+function disposeChart(dom) {
+  if (!dom) return
+  const old = echarts.getInstanceByDom(dom)
+  if (old) old.dispose()
 }
 
-function initWordCloud(data) {
-  if (!wordCloudChart.value || !data.length) return
-  const chart = echarts.init(wordCloudChart.value)
-  const wcData = data.map(d => ({
-    name: d.name || d.keyword,
-    value: d.value || d.count
-  }))
-  chart.setOption({
-    series: [{
-      type: 'wordCloud', shape: 'circle',
-      sizeRange: [14, 60], rotationRange: [-45, 45], gridSize: 8,
-      textStyle: { fontFamily: 'Microsoft YaHei', color: () =>
-        `hsl(${Math.random() * 360},70%,50%)` },
-      data: wcData
-    }]
-  })
-  charts.push(chart)
+function resizeCharts() {
+  charts.forEach(chart => chart.resize())
 }
 
-onUnmounted(() => charts.forEach(c => c.dispose()))
+function percent(value) {
+  const n = Number(value || 0)
+  return Math.round(n * 1000) / 10
+}
+
+function formatTime(t) {
+  return t ? String(t).replace('T', ' ').substring(0, 19) : ''
+}
 </script>
 
 <style scoped>
-.stat-card { display: flex; align-items: center; }
 .stat-card :deep(.el-card__body) { display: flex; align-items: center; gap: 16px; width: 100%; }
 .stat-icon {
-  width: 56px; height: 56px; border-radius: 12px;
+  width: 56px; height: 56px; border-radius: 8px;
   display: flex; align-items: center; justify-content: center; color: #fff;
 }
 .stat-value { font-size: 28px; font-weight: bold; color: #303133; }

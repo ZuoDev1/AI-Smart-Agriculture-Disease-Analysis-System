@@ -1,7 +1,7 @@
 package com.textanalysis.controller;
 
 import com.textanalysis.common.Result;
-import com.textanalysis.service.AnalysisService;
+import com.textanalysis.service.DiseaseAnalyticsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,15 +13,15 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class DashboardController {
 
-    private final AnalysisService analysisService;
+    private final DiseaseAnalyticsService diseaseAnalyticsService;
 
     @GetMapping("/stats")
     public Result<Map<String, Object>> getStats() {
-        return Result.ok(analysisService.getDashboardStats());
+        return Result.ok(diseaseAnalyticsService.getStats());
     }
 
     @GetMapping("/trend")
     public Result<List<Map<String, Object>>> getTrend(@RequestParam(defaultValue = "week") String range) {
-        return Result.ok(analysisService.getTrendData(range));
+        return Result.ok(diseaseAnalyticsService.getTrendData(range));
     }
 }

@@ -22,14 +22,18 @@ public class CustomHealthIndicator implements HealthIndicator {
     @Value("${ml.service.url}")
     private String mlServiceUrl;
 
+    @Value("${disease.api.base-url:http://127.0.0.1:8001}")
+    private String diseaseApiUrl;
+
     @Override
     public Health health() {
         Map<String, Object> details = new HashMap<>();
         boolean dbOk = checkDatabase(details);
-        boolean mlOk = checkMlService(details);
-        details.put("status", dbOk && mlOk ? "UP" : "DEGRADED");
+        boolean diseaseOk = checkDiseaseService(details);
+        checkMlService(details);
+        details.put("status", dbOk && diseaseOk ? "UP" : "DEGRADED");
 
-        if (dbOk && mlOk) {
+        if (dbOk && diseaseOk) {
             return Health.up().withDetails(details).build();
         }
         return Health.status("DEGRADED").withDetails(details).build();
@@ -38,6 +42,7 @@ public class CustomHealthIndicator implements HealthIndicator {
     public Map<String, Object> getSystemStatus() {
         Map<String, Object> details = new HashMap<>();
         checkDatabase(details);
+        checkDiseaseService(details);
         checkMlService(details);
         details.put("java", Map.of("status", "UP", "port", 8080));
         details.put("timestamp", System.currentTimeMillis());
@@ -66,6 +71,24 @@ public class CustomHealthIndicator implements HealthIndicator {
             return health != null;
         } catch (Exception e) {
             details.put("mlService", Map.of("status", "DOWN", "error", e.getMessage()));
+            return false;
+        }
+    }
+
+    private boolean checkDiseaseService(Map<String, Object> details) {
+        try {
+            Map<?, ?> health = restTemplate.getForObject(diseaseApiUrl + "/health", Map.class);
+            details.put("diseaseService", Map.of(
+                    "status", health != null && "ok".equals(String.valueOf(health.get("status"))) ? "UP" : "DOWN",
+                    "url", diseaseApiUrl,
+                    "model", health == null ? "" : String.valueOf(health.get("model")),
+                    "classSet", health == null ? "" : String.valueOf(health.get("class_set")),
+                    "classes", health == null ? "" : String.valueOf(health.get("classes")),
+                    "device", health == null ? "" : String.valueOf(health.get("device"))
+            ));
+            return health != null && "ok".equals(String.valueOf(health.get("status")));
+        } catch (Exception e) {
+            details.put("diseaseService", Map.of("status", "DOWN", "url", diseaseApiUrl, "error", e.getMessage()));
             return false;
         }
     }

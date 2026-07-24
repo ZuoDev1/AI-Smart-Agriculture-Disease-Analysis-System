@@ -10,20 +10,22 @@ import AiChat from '../views/AiChat.vue'
 import SystemMonitor from '../views/SystemMonitor.vue'
 import Collection from '../views/Collection.vue'
 import Results from '../views/Results.vue'
+import DiseaseRecognition from '../views/DiseaseRecognition.vue'
 
 const routes = [
   { path: '/login', component: Login, meta: { title: '登录', public: true } },
   { path: '/', redirect: '/dashboard' },
-  { path: '/dashboard', component: Dashboard, meta: { title: '数据概览' } },
-  { path: '/analysis', component: Analysis, meta: { title: '文本分析' } },
-  { path: '/batch', component: BatchAnalysis, meta: { title: '批量分析' } },
-  { path: '/model', component: ModelEvaluation, meta: { title: '模型评估' } },
-  { path: '/alerts', component: SentimentAlerts, meta: { title: '舆情预警' } },
-  { path: '/report', component: SmartReport, meta: { title: 'AI智能解读' } },
-  { path: '/chat', component: AiChat, meta: { title: 'AI对话' } },
-  { path: '/monitor', component: SystemMonitor, meta: { title: '系统监控' } },
-  { path: '/collection', component: Collection, meta: { title: '数据采集' } },
-  { path: '/results', component: Results, meta: { title: '分析结果' } }
+  { path: '/dashboard', component: Dashboard, meta: { title: '数据总览' } },
+  { path: '/disease', component: DiseaseRecognition, meta: { title: '病害识别' } },
+  { path: '/model', component: ModelEvaluation, meta: { title: '模型实验' } },
+  { path: '/alerts', component: SentimentAlerts, meta: { title: '病害预警' } },
+  { path: '/report', component: SmartReport, meta: { title: '智能解读' } },
+  { path: '/chat', component: AiChat, meta: { title: 'AI 助手' } },
+  { path: '/collection', component: Collection, meta: { title: '农业资讯采集' } },
+  { path: '/analysis', component: Analysis, meta: { title: '农业文本研判' } },
+  { path: '/batch', component: BatchAnalysis, meta: { title: '批量文本研判' } },
+  { path: '/results', component: Results, meta: { title: '研判记录' } },
+  { path: '/monitor', component: SystemMonitor, meta: { title: '系统监控' } }
 ]
 
 const router = createRouter({

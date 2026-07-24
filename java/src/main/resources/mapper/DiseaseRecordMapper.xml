@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.textanalysis.mapper.DiseaseRecordMapper">
+    <insert id="insert" parameterType="com.textanalysis.entity.DiseaseRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO disease_record(
+            user_id, model_key, class_set, original_image, predicted_class, predicted_name_zh,
+            confidence, top2_class, top2_name_zh, top2_confidence, top3_class, top3_name_zh,
+            top3_confidence, top3_json, symptoms, treatment, is_healthy, gradcam_enabled, gradcam_image
+        ) VALUES (
+            #{userId}, #{modelKey}, #{classSet}, #{originalImage}, #{predictedClass}, #{predictedNameZh},
+            #{confidence}, #{top2Class}, #{top2NameZh}, #{top2Confidence}, #{top3Class}, #{top3NameZh},
+            #{top3Confidence}, #{top3Json}, #{symptoms}, #{treatment}, #{isHealthy}, #{gradcamEnabled}, #{gradcamImage}
+        )
+    </insert>
+
+    <select id="findById" resultType="com.textanalysis.entity.DiseaseRecord">
+        SELECT dr.*, COALESCE(dc.name_zh, dr.predicted_name_zh) AS predicted_name_zh
+        FROM disease_record dr
+        LEFT JOIN disease_class dc ON dr.model_key = dc.model_key AND dr.predicted_class = dc.class_id
+        WHERE dr.id = #{id}
+    </select>
+
+    <select id="findRecent" resultType="com.textanalysis.entity.DiseaseRecord">
+        SELECT dr.*, COALESCE(dc.name_zh, dr.predicted_name_zh) AS predicted_name_zh
+        FROM disease_record dr
+        LEFT JOIN disease_class dc ON dr.model_key = dc.model_key AND dr.predicted_class = dc.class_id
+        ORDER BY dr.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM disease_record
+    </select>
+
+    <select id="countHealthy" resultType="int">
+        SELECT COUNT(*) FROM disease_record WHERE is_healthy = 1
+    </select>
+
+    <select id="averageConfidence" resultType="double">
+        SELECT COALESCE(AVG(confidence), 0) FROM disease_record
+    </select>
+
+    <select id="countByDisease" resultType="map">
+        SELECT COALESCE(dc.name_zh, dr.predicted_name_zh) AS name, dr.predicted_class AS classId,
+               COUNT(*) AS value, ROUND(AVG(dr.confidence), 6) AS avgConfidence
+        FROM disease_record dr
+        LEFT JOIN disease_class dc ON dr.model_key = dc.model_key AND dr.predicted_class = dc.class_id
+        WHERE dr.is_healthy = 0
+        GROUP BY dr.predicted_class, COALESCE(dc.name_zh, dr.predicted_name_zh)
+        ORDER BY value DESC, avgConfidence DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findLowConfidence" resultType="com.textanalysis.entity.DiseaseRecord">
+        SELECT dr.*, COALESCE(dc.name_zh, dr.predicted_name_zh) AS predicted_name_zh
+        FROM disease_record dr
+        LEFT JOIN disease_class dc ON dr.model_key = dc.model_key AND dr.predicted_class = dc.class_id
+        WHERE dr.confidence &lt; #{threshold}
+        ORDER BY dr.created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countByDate" resultType="map">
+        SELECT DATE(created_at) AS date, COUNT(*) AS count
+        FROM disease_record
+        WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        GROUP BY DATE(created_at)
+        ORDER BY date
+    </select>
+
+    <select id="countByHour" resultType="map">
+        SELECT CONCAT(LPAD(HOUR(created_at), 2, '0'), ':00') AS date, COUNT(*) AS count
+        FROM disease_record
+        WHERE DATE(created_at) = CURDATE()
+        GROUP BY HOUR(created_at)
+        ORDER BY HOUR(created_at)
+    </select>
+</mapper>

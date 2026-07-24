@@ -3,13 +3,16 @@ package com.textanalysis.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.textanalysis.dto.ChatRequest;
-import com.textanalysis.entity.HotTopic;
+import com.textanalysis.entity.DiseaseRecord;
 import com.textanalysis.entity.LlmReport;
 import com.textanalysis.mapper.LlmReportMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -25,7 +28,7 @@ public class LlmService {
 
     private final RestTemplate restTemplate;
     private final LlmReportMapper reportMapper;
-    private final AnalysisService analysisService;
+    private final DiseaseAnalyticsService diseaseAnalyticsService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Value("${llm.enabled:false}")
@@ -41,12 +44,12 @@ public class LlmService {
     private String model;
 
     public Map<String, Object> generateReport(String username) {
-        Map<String, Object> stats = analysisService.getDashboardStats();
+        Map<String, Object> stats = diseaseAnalyticsService.getStats();
         String prompt = buildPrompt(stats);
         String content;
         String source;
 
-        if (llmEnabled && apiKey != null && !apiKey.isBlank()) {
+        if (isLlmReady()) {
             try {
                 content = callLlmApi(prompt);
                 source = "llm";
@@ -61,7 +64,7 @@ public class LlmService {
         }
 
         LlmReport report = new LlmReport();
-        report.setReportType("daily");
+        report.setReportType("agriculture_monitor");
         report.setContent(content);
         report.setCreatedBy(username);
         reportMapper.insert(report);
@@ -95,8 +98,9 @@ public class LlmService {
 
         List<Map<String, String>> payload = new ArrayList<>();
         payload.add(Map.of("role", "system", "content",
-                "你是智能文本分析系统的AI助手，擅长中文文本分类、情感分析、舆情解读与数据分析。" +
-                        "回答应简洁清晰，必要时可分点说明。若用户询问系统功能，可介绍文本分析、批量分析、舆情预警等模块。"));
+                "你是智慧农业病害识别与防治助手，擅长植物病害识别结果解读、田间管理建议、农业数据分析和防治方案组织。"
+                        + "回答要围绕叶片病害、模型置信度、Grad-CAM 热力图、症状说明和防治建议展开。"
+                        + "如果用户询问系统功能，请说明图片识别、病灶热力图、预警、报告和农业文本研判这些模块。"));
 
         for (ChatRequest.ChatMessage msg : messages) {
             if (msg.getRole() == null || msg.getContent() == null || msg.getContent().isBlank()) {
@@ -129,8 +133,10 @@ public class LlmService {
     }
 
     private String buildPrompt(Map<String, Object> stats) {
-        return "你是一名舆情分析专家。请根据以下数据生成一份简洁的中文舆情分析报告（200-400字），" +
-                "包含总体概况、情感倾向分析、热点话题、风险建议四个部分。\n\n数据：" + stats;
+        return "你是一名智慧农业病虫害监测专家。请根据以下识别统计数据生成一份简洁的中文农业病害分析报告（300-400字）。"
+                + "报告必须包含：总体识别概况、主要病害分布、模型置信度与数据质量、田间防治建议。"
+                + "请使用 Markdown 小标题和要点列表，内容只围绕植物病害识别与农业防治。"
+                + "\n\n数据：" + stats;
     }
 
     private String callLlmApi(String prompt) throws Exception {
@@ -141,7 +147,7 @@ public class LlmService {
         Map<String, Object> body = new HashMap<>();
         body.put("model", model);
         body.put("messages", messages);
-        body.put("temperature", 0.7);
+        body.put("temperature", 0.4);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -159,69 +165,71 @@ public class LlmService {
     }
 
     private String generateRuleBasedReport(Map<String, Object> stats) {
-        int total = ((Number) stats.getOrDefault("totalTexts", 0)).intValue();
-        List<Map<String, Object>> sentiment = asMapList(stats.get("sentimentDistribution"));
-        List<Map<String, Object>> categories = asMapList(stats.get("categoryDistribution"));
-        @SuppressWarnings("unchecked")
-        List<HotTopic> hotTopics = stats.get("hotTopics") instanceof List<?> list
-                ? (List<HotTopic>) list : List.of();
-
-        int pos = 0, neg = 0, neu = 0;
-        if (sentiment != null) {
-            for (Map<String, Object> s : sentiment) {
-                String name = (String) s.get("name");
-                int val = ((Number) s.get("value")).intValue();
-                if ("positive".equals(name)) pos = val;
-                else if ("negative".equals(name)) neg = val;
-                else if ("neutral".equals(name)) neu = val;
-            }
-        }
+        int total = number(stats.get("totalRecords")).intValue();
+        int healthy = number(stats.get("healthyCount")).intValue();
+        int diseased = number(stats.get("diseasedCount")).intValue();
+        double avgConfidence = number(stats.get("avgConfidence")).doubleValue();
+        double lowThreshold = number(stats.get("lowConfidenceThreshold")).doubleValue();
+        List<Map<String, Object>> diseases = asMapList(stats.get("diseaseDistribution"));
+        List<DiseaseRecord> lowConfidence = asRecordList(stats.get("lowConfidenceRecords"));
+        List<DiseaseRecord> recent = asRecordList(stats.get("recentRecords"));
 
         StringBuilder sb = new StringBuilder();
-        sb.append("【舆情智能分析报告】\n\n");
-        sb.append("一、总体概况\n");
-        sb.append(String.format("系统当前共收录文本 %d 条，已完成情感与分类分析。\n\n", total));
-
-        sb.append("二、情感倾向分析\n");
-        int analyzed = pos + neg + neu;
-        if (analyzed > 0) {
-            sb.append(String.format("正面 %d 条(%.1f%%)、负面 %d 条(%.1f%%)、中性 %d 条(%.1f%%)。\n",
-                    pos, pos * 100.0 / analyzed, neg, neg * 100.0 / analyzed, neu, neu * 100.0 / analyzed));
-            if (neg * 1.0 / analyzed > 0.4) {
-                sb.append("⚠ 负面情感占比较高，建议重点关注用户投诉与风险舆情。\n");
-            } else {
-                sb.append("整体舆情偏正面，用户满意度较好。\n");
-            }
-        }
-        sb.append("\n三、热点话题\n");
-        if (hotTopics != null && !hotTopics.isEmpty()) {
-            for (int i = 0; i < Math.min(5, hotTopics.size()); i++) {
-                HotTopic t = hotTopics.get(i);
-                sb.append(String.format("  %d. %s（%s次）\n", i + 1,
-                        t.getKeyword(), t.getCount()));
-            }
+        sb.append("# 农业病害识别与防治分析报告\n\n");
+        sb.append("## 一、总体识别概况\n");
+        if (total == 0) {
+            sb.append("当前暂无病害识别记录。建议先在“病害识别”页面上传真实叶片图片，形成基础样本后再生成报告。\n\n");
         } else {
-            sb.append("  暂无足够热点数据，建议增加数据采集。\n");
+            sb.append(String.format("系统当前累计识别 %d 次，其中疑似病害 %d 次，健康样本 %d 次，平均置信度 %.1f%%。\n\n",
+                    total, diseased, healthy, avgConfidence * 100));
         }
 
-        sb.append("\n四、分类分布\n");
-        if (categories != null) {
-            for (Map<String, Object> c : categories) {
-                sb.append(String.format("  · %s: %s条\n", c.get("name"), c.get("value")));
+        sb.append("## 二、主要病害分布\n");
+        if (diseases.isEmpty()) {
+            sb.append("暂无明显病害分布数据，当前样本以健康或未积累记录为主。\n");
+        } else {
+            for (int i = 0; i < Math.min(5, diseases.size()); i++) {
+                Map<String, Object> item = diseases.get(i);
+                sb.append(String.format("- %s：%s 次，平均置信度 %.1f%%\n",
+                        item.get("name"),
+                        item.get("value"),
+                        number(item.get("avgConfidence")).doubleValue() * 100));
             }
         }
 
-        sb.append("\n五、建议\n");
-        sb.append("1. 持续监控负面情感变化趋势\n");
-        sb.append("2. 针对高频分类加大内容审核力度\n");
-        sb.append("3. 配置 LLM API Key 可启用大模型深度解读\n");
+        sb.append("\n## 三、模型置信度与数据质量\n");
+        if (lowConfidence.isEmpty()) {
+            sb.append(String.format("暂无低于 %.0f%% 的低置信度识别记录，当前模型输出较稳定。\n", lowThreshold * 100));
+        } else {
+            sb.append(String.format("存在 %d 条低置信度记录，建议人工复核图片清晰度、叶片占比和拍摄光照。\n", lowConfidence.size()));
+        }
+
+        sb.append("\n## 四、田间防治建议\n");
+        if (!recent.isEmpty()) {
+            DiseaseRecord latest = recent.get(0);
+            sb.append(String.format("最近一次识别为“%s”，置信度 %.1f%%。建议结合叶片实物症状、田间湿度和发病范围综合判断。\n",
+                    latest.getPredictedNameZh(), latest.getConfidence().doubleValue() * 100));
+        }
+        sb.append("对高频病害类别应优先开展田间巡查；对低置信度结果不建议直接用药，应补拍样本或人工确认后再制定防治方案。");
         return sb.toString();
+    }
+
+    private Number number(Object value) {
+        return value instanceof Number n ? n : 0;
     }
 
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> asMapList(Object value) {
         if (value instanceof List<?> list) {
             return (List<Map<String, Object>>) list;
+        }
+        return List.of();
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<DiseaseRecord> asRecordList(Object value) {
+        if (value instanceof List<?> list) {
+            return (List<DiseaseRecord>) list;
         }
         return List.of();
     }

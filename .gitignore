@@ -36,3 +36,7 @@ vue/dist/
 
 # Logs
 *.log
+
+# Runtime uploads / exports
+uploads/
+java/uploads/
