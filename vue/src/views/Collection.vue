@@ -11,7 +11,7 @@
               </el-button>
             </div>
           </template>
-          <el-table :data="sources" stripe v-loading="loading">
+          <el-table :data="sources" stripe v-loading="loading" height="520">
             <el-table-column prop="name" label="名称" width="150" />
             <el-table-column prop="sourceType" label="类型" width="90">
               <template #default="{ row }">
@@ -33,18 +33,20 @@
       <el-col :span="10">
         <el-card shadow="hover">
           <template #header><span>采集任务记录</span></template>
-          <el-timeline v-if="tasks.length">
-            <el-timeline-item v-for="task in tasks" :key="task.id"
-              :type="statusType(task.status)" :timestamp="formatTime(task.createdAt)" placement="top">
-              <p>{{ task.sourceName || '全部数据源' }}</p>
-              <p class="task-detail">
-                状态：{{ statusMap[task.status] }}
-                <span v-if="task.successCount"> | 采集 {{ task.successCount }} 条</span>
-              </p>
-              <p v-if="task.errorMsg" class="error-msg">{{ task.errorMsg }}</p>
-            </el-timeline-item>
-          </el-timeline>
-          <el-empty v-else description="暂无采集记录" />
+          <div class="task-scroll">
+            <el-timeline v-if="tasks.length">
+              <el-timeline-item v-for="task in tasks" :key="task.id"
+                :type="statusType(task.status)" :timestamp="formatTime(task.createdAt)" placement="top">
+                <p>{{ task.sourceName || '全部数据源' }}</p>
+                <p class="task-detail">
+                  状态：{{ statusMap[task.status] }}
+                  <span v-if="task.successCount"> | 采集 {{ task.successCount }} 条</span>
+                </p>
+                <p v-if="task.errorMsg" class="error-msg">{{ task.errorMsg }}</p>
+              </el-timeline-item>
+            </el-timeline>
+            <el-empty v-else description="暂无采集记录" />
+          </div>
         </el-card>
 
         <el-card shadow="hover" style="margin-top: 20px">
@@ -158,6 +160,13 @@ function formatTime(t) {
 
 <style scoped>
 .card-header { display: flex; justify-content: space-between; align-items: center; }
+.task-scroll {
+  max-height: 420px;
+  min-height: 260px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+.task-scroll :deep(.el-timeline) { padding-left: 4px; }
 .task-detail { font-size: 13px; color: #909399; }
 .error-msg { font-size: 12px; color: #dc2626; white-space: pre-wrap; }
 .info-text p { margin-bottom: 8px; font-size: 13px; color: #606266; line-height: 1.6; }

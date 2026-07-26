@@ -1,20 +1,20 @@
 {
   "categories": [
-    "科技",
-    "财经",
-    "体育",
-    "娱乐",
-    "教育",
-    "健康",
-    "社会"
+    "病害资讯",
+    "防治建议",
+    "田间巡检",
+    "农业政策",
+    "市场动态",
+    "技术资料",
+    "其他"
   ],
   "sentiments": [
     "positive",
     "negative",
     "neutral"
   ],
-  "input_dim": 826,
-  "sample_count": 112,
-  "classification_accuracy": 0.913,
-  "sentiment_accuracy": 0.913
+  "input_dim": 1356,
+  "sample_count": 182,
+  "classification_accuracy": 0.9459,
+  "sentiment_accuracy": 0.8378
 }

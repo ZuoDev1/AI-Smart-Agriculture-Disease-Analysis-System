@@ -12,20 +12,22 @@
               </div>
             </div>
           </template>
-          <el-empty v-if="!alerts.length" description="暂无预警，识别并分析病害后自动检测" />
-          <el-timeline v-else>
-            <el-timeline-item v-for="alert in alerts" :key="alert.id"
-              :type="levelType(alert.level)" :timestamp="formatTime(alert.createdAt)">
-              <div class="alert-item" :class="{ unread: alert.status === 0 }">
-                <div class="alert-title">
-                  <el-tag :type="levelType(alert.level)" size="small">{{ levelLabel(alert.level) }}</el-tag>
-                  <span>{{ alert.title }}</span>
-                  <el-button v-if="alert.status === 0" link type="primary" @click="markRead(alert.id)">标为已读</el-button>
+          <div class="alert-scroll">
+            <el-empty v-if="!alerts.length" description="暂无预警，识别并分析病害后自动检测" />
+            <el-timeline v-else>
+              <el-timeline-item v-for="alert in alerts" :key="alert.id"
+                :type="levelType(alert.level)" :timestamp="formatTime(alert.createdAt)">
+                <div class="alert-item" :class="{ unread: alert.status === 0 }">
+                  <div class="alert-title">
+                    <el-tag :type="levelType(alert.level)" size="small">{{ levelLabel(alert.level) }}</el-tag>
+                    <span>{{ alert.title }}</span>
+                    <el-button v-if="alert.status === 0" link type="primary" @click="markRead(alert.id)">标为已读</el-button>
+                  </div>
+                  <p class="alert-content">{{ alert.content }}</p>
                 </div>
-                <p class="alert-content">{{ alert.content }}</p>
-              </div>
-            </el-timeline-item>
-          </el-timeline>
+              </el-timeline-item>
+            </el-timeline>
+          </div>
         </el-card>
       </el-col>
       <el-col :span="8">
@@ -109,6 +111,13 @@ function formatTime(t) {
 
 <style scoped>
 .card-header { display: flex; justify-content: space-between; align-items: center; }
+.alert-scroll {
+  max-height: calc(100vh - 190px);
+  min-height: 360px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+.alert-scroll :deep(.el-timeline) { padding-left: 4px; }
 .alert-item.unread { background: #fef0f0; padding: 8px; border-radius: 6px; }
 .alert-title { display: flex; align-items: center; gap: 8px; font-weight: bold; }
 .alert-content { margin-top: 6px; color: #606266; font-size: 13px; }

@@ -1,14 +1,14 @@
 {
-  "trained_at": "2026-07-24 14:06:56",
-  "sample_count": 112,
+  "trained_at": "2026-07-24 16:37:42",
+  "sample_count": 182,
   "classification": {
     "pytorch_mlp": {
-      "accuracy": 0.913,
-      "f1_macro": 0.9,
-      "f1_weighted": 0.9,
+      "accuracy": 0.9459,
+      "f1_macro": 0.9439,
+      "f1_weighted": 0.9431,
       "confusion_matrix": [
         [
-          3,
+          5,
           0,
           0,
           0,
@@ -20,151 +20,6 @@
           0,
           3,
           0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          1,
-          2,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          4,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          3,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          3,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          4
-        ]
-      ],
-      "labels": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "classification_report": {
-        "0": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 3.0
-        },
-        "1": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 3.0
-        },
-        "2": {
-          "precision": 1.0,
-          "recall": 0.3333333333333333,
-          "f1-score": 0.5,
-          "support": 3.0
-        },
-        "3": {
-          "precision": 0.6666666666666666,
-          "recall": 1.0,
-          "f1-score": 0.8,
-          "support": 4.0
-        },
-        "4": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 3.0
-        },
-        "5": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 3.0
-        },
-        "6": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 4.0
-        },
-        "accuracy": 0.9130434782608695,
-        "macro avg": {
-          "precision": 0.9523809523809523,
-          "recall": 0.9047619047619049,
-          "f1-score": 0.9,
-          "support": 23.0
-        },
-        "weighted avg": {
-          "precision": 0.9420289855072462,
-          "recall": 0.9130434782608695,
-          "f1-score": 0.9,
-          "support": 23.0
-        }
-      }
-    },
-    "baseline_lr": {
-      "accuracy": 0.913,
-      "f1_macro": 0.9,
-      "f1_weighted": 0.9,
-      "confusion_matrix": [
-        [
-          3,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          3,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          1,
           0,
           0,
           0,
@@ -173,8 +28,17 @@
         [
           0,
           0,
+          5,
           0,
-          4,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
           0,
           0,
           0
@@ -184,7 +48,7 @@
           0,
           0,
           0,
-          3,
+          5,
           0,
           0
         ],
@@ -194,7 +58,7 @@
           0,
           0,
           0,
-          3,
+          5,
           0
         ],
         [
@@ -204,7 +68,7 @@
           0,
           0,
           0,
-          4
+          6
         ]
       ],
       "labels": [
@@ -221,149 +85,225 @@
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 3.0
+          "support": 5.0
         },
         "1": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 3.0
+          "recall": 0.6,
+          "f1-score": 0.75,
+          "support": 5.0
         },
         "2": {
           "precision": 1.0,
-          "recall": 0.3333333333333333,
-          "f1-score": 0.5,
-          "support": 3.0
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 5.0
         },
         "3": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 4.0
+          "support": 6.0
         },
         "4": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 3.0
+          "support": 5.0
         },
         "5": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 3.0
+          "support": 5.0
         },
         "6": {
-          "precision": 0.6666666666666666,
+          "precision": 0.75,
           "recall": 1.0,
-          "f1-score": 0.8,
-          "support": 4.0
+          "f1-score": 0.8571428571428571,
+          "support": 6.0
         },
-        "accuracy": 0.9130434782608695,
+        "accuracy": 0.9459459459459459,
         "macro avg": {
-          "precision": 0.9523809523809524,
-          "recall": 0.9047619047619049,
-          "f1-score": 0.9,
-          "support": 23.0
+          "precision": 0.9642857142857143,
+          "recall": 0.9428571428571428,
+          "f1-score": 0.9438775510204082,
+          "support": 37.0
         },
         "weighted avg": {
-          "precision": 0.9420289855072465,
-          "recall": 0.9130434782608695,
-          "f1-score": 0.9,
-          "support": 23.0
-        }
-      }
-    },
-    "label_names": [
-      "科技",
-      "财经",
-      "体育",
-      "娱乐",
-      "教育",
-      "健康",
-      "社会"
-    ]
-  },
-  "sentiment": {
-    "pytorch_mlp": {
-      "accuracy": 0.913,
-      "f1_macro": 0.8611,
-      "f1_weighted": 0.9022,
-      "confusion_matrix": [
-        [
-          2,
-          2,
-          0
-        ],
-        [
-          0,
-          11,
-          0
-        ],
-        [
-          0,
-          0,
-          8
-        ]
-      ],
-      "labels": [
-        0,
-        1,
-        2
-      ],
-      "classification_report": {
-        "0": {
-          "precision": 1.0,
-          "recall": 0.5,
-          "f1-score": 0.6666666666666666,
-          "support": 4.0
-        },
-        "1": {
-          "precision": 0.8461538461538461,
-          "recall": 1.0,
-          "f1-score": 0.9166666666666666,
-          "support": 11.0
-        },
-        "2": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 8.0
-        },
-        "accuracy": 0.9130434782608695,
-        "macro avg": {
-          "precision": 0.9487179487179488,
-          "recall": 0.8333333333333334,
-          "f1-score": 0.861111111111111,
-          "support": 23.0
-        },
-        "weighted avg": {
-          "precision": 0.9264214046822742,
-          "recall": 0.9130434782608695,
-          "f1-score": 0.9021739130434783,
-          "support": 23.0
+          "precision": 0.9594594594594594,
+          "recall": 0.9459459459459459,
+          "f1-score": 0.9430501930501929,
+          "support": 37.0
         }
       }
     },
     "baseline_lr": {
-      "accuracy": 0.8696,
-      "f1_macro": 0.76,
-      "f1_weighted": 0.8383,
+      "accuracy": 0.9459,
+      "f1_macro": 0.9439,
+      "f1_weighted": 0.9431,
       "confusion_matrix": [
         [
-          1,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
           3,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          0,
+          0,
           0
         ],
         [
           0,
-          11,
+          0,
+          0,
+          6,
+          0,
+          0,
           0
         ],
         [
           0,
           0,
-          8
+          0,
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ]
+      ],
+      "labels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "classification_report": {
+        "0": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 5.0
+        },
+        "1": {
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1-score": 0.75,
+          "support": 5.0
+        },
+        "2": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 5.0
+        },
+        "3": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 6.0
+        },
+        "4": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 5.0
+        },
+        "5": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 5.0
+        },
+        "6": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 6.0
+        },
+        "accuracy": 0.9459459459459459,
+        "macro avg": {
+          "precision": 0.9642857142857143,
+          "recall": 0.9428571428571428,
+          "f1-score": 0.9438775510204082,
+          "support": 37.0
+        },
+        "weighted avg": {
+          "precision": 0.9594594594594594,
+          "recall": 0.9459459459459459,
+          "f1-score": 0.9430501930501929,
+          "support": 37.0
+        }
+      }
+    },
+    "label_names": [
+      "病害资讯",
+      "防治建议",
+      "田间巡检",
+      "农业政策",
+      "市场动态",
+      "技术资料",
+      "其他"
+    ]
+  },
+  "sentiment": {
+    "pytorch_mlp": {
+      "accuracy": 0.8378,
+      "f1_macro": 0.783,
+      "f1_weighted": 0.8342,
+      "confusion_matrix": [
+        [
+          3,
+          2,
+          0
+        ],
+        [
+          0,
+          23,
+          2
+        ],
+        [
+          0,
+          2,
+          5
         ]
       ],
       "labels": [
@@ -374,34 +314,94 @@
       "classification_report": {
         "0": {
           "precision": 1.0,
-          "recall": 0.25,
-          "f1-score": 0.4,
-          "support": 4.0
+          "recall": 0.6,
+          "f1-score": 0.75,
+          "support": 5.0
         },
         "1": {
-          "precision": 0.7857142857142857,
-          "recall": 1.0,
-          "f1-score": 0.88,
-          "support": 11.0
+          "precision": 0.8518518518518519,
+          "recall": 0.92,
+          "f1-score": 0.8846153846153846,
+          "support": 25.0
         },
         "2": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 8.0
+          "precision": 0.7142857142857143,
+          "recall": 0.7142857142857143,
+          "f1-score": 0.7142857142857143,
+          "support": 7.0
         },
-        "accuracy": 0.8695652173913043,
+        "accuracy": 0.8378378378378378,
         "macro avg": {
-          "precision": 0.9285714285714285,
-          "recall": 0.75,
-          "f1-score": 0.7600000000000001,
-          "support": 23.0
+          "precision": 0.855379188712522,
+          "recall": 0.7447619047619048,
+          "f1-score": 0.782967032967033,
+          "support": 37.0
         },
         "weighted avg": {
-          "precision": 0.8975155279503105,
-          "recall": 0.8695652173913043,
-          "f1-score": 0.8382608695652174,
-          "support": 23.0
+          "precision": 0.8458458458458459,
+          "recall": 0.8378378378378378,
+          "f1-score": 0.8341995841995842,
+          "support": 37.0
+        }
+      }
+    },
+    "baseline_lr": {
+      "accuracy": 0.6757,
+      "f1_macro": 0.2688,
+      "f1_weighted": 0.5449,
+      "confusion_matrix": [
+        [
+          0,
+          5,
+          0
+        ],
+        [
+          0,
+          25,
+          0
+        ],
+        [
+          0,
+          7,
+          0
+        ]
+      ],
+      "labels": [
+        0,
+        1,
+        2
+      ],
+      "classification_report": {
+        "0": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 5.0
+        },
+        "1": {
+          "precision": 0.6756756756756757,
+          "recall": 1.0,
+          "f1-score": 0.8064516129032258,
+          "support": 25.0
+        },
+        "2": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 7.0
+        },
+        "accuracy": 0.6756756756756757,
+        "macro avg": {
+          "precision": 0.22522522522522523,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.26881720430107525,
+          "support": 37.0
+        },
+        "weighted avg": {
+          "precision": 0.4565376186997808,
+          "recall": 0.6756756756756757,
+          "f1-score": 0.5448997384481256,
+          "support": 37.0
         }
       }
     },

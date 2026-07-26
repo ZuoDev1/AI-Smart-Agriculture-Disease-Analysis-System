@@ -17,9 +17,9 @@ STOPWORDS_CN = set([
     '对', '从', '向', '以', '为', '之', '其', '所', '能', '将', '还', '又', '再'
 ])
 
-CATEGORIES = ['科技', '财经', '体育', '娱乐', '教育', '健康', '社会']
+CATEGORIES = ['病害资讯', '防治建议', '田间巡检', '农业政策', '市场动态', '技术资料', '其他']
 SENTIMENTS = ['positive', 'negative', 'neutral']
-SENTIMENT_LABELS = {'positive': '正面', 'negative': '负面', 'neutral': '中性'}
+SENTIMENT_LABELS = {'positive': '低风险', 'negative': '高风险', 'neutral': '需复核'}
 
 
 def clean_text(text: str) -> str:

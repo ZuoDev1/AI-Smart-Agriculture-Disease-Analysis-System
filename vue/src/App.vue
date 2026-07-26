@@ -2,7 +2,7 @@
   <el-container class="app-container" v-if="!isLogin">
     <el-aside width="232px" class="sidebar">
       <div class="logo">
-        <img class="brand-logo" src="/logo/logo_ai.jpg" alt="智慧农业病害系统 Logo" />
+        <img class="brand-logo" src="/logo/logo.png" alt="智慧农业病害系统 Logo" />
         <div>
           <span class="brand-title">智慧农业病害系统</span>
           <small>AI Disease Console</small>
@@ -107,18 +107,20 @@ function sanitizeName(nickname, fallback) {
 
 <style>
 :root {
-  --agri-bg: #eef4f0;
-  --agri-sidebar: #10251d;
-  --agri-sidebar-2: #17382b;
-  --agri-primary: #166534;
+  --agri-bg: #f3f7f1;
+  --agri-sidebar: #0b2f25;
+  --agri-sidebar-2: #114437;
+  --agri-primary: #1f7a4d;
   --agri-primary-soft: #dcfce7;
   --agri-accent: #22c55e;
+  --agri-gold: #d99a20;
+  --agri-sky: #1d7fa6;
   --agri-ink: #0f172a;
   --agri-muted: #64748b;
-  --agri-border: #d9e4dd;
+  --agri-border: #d8e7dc;
   --agri-surface: #ffffff;
   --agri-danger: #dc2626;
-  --el-color-primary: #166534;
+  --el-color-primary: #1f7a4d;
   --el-color-success: #16a34a;
   --el-color-warning: #d97706;
   --el-color-danger: #dc2626;
@@ -131,8 +133,7 @@ html { background: var(--agri-bg); }
 body {
   font-family: "Inter", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
   background:
-    radial-gradient(circle at 12% 0%, rgba(34, 197, 94, 0.10), transparent 28%),
-    linear-gradient(180deg, #f7fbf8 0%, var(--agri-bg) 100%);
+    linear-gradient(180deg, #fbfdf8 0%, #f1f7ef 42%, #eaf3ee 100%);
   color: var(--agri-ink);
 }
 
@@ -140,8 +141,10 @@ body {
 .sidebar {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, var(--agri-sidebar) 0%, var(--agri-sidebar-2) 100%);
-  box-shadow: 10px 0 30px rgba(15, 23, 42, 0.18);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 34%),
+    linear-gradient(180deg, var(--agri-sidebar) 0%, var(--agri-sidebar-2) 100%);
+  box-shadow: 12px 0 32px rgba(15, 23, 42, 0.20);
 }
 .logo {
   display: flex;
@@ -149,14 +152,15 @@ body {
   gap: 12px;
   padding: 18px 16px;
   color: #fff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 .brand-logo {
   width: 42px;
   height: 42px;
-  border-radius: 10px;
+  border-radius: 12px;
   object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
 }
 .brand-title {
   display: block;
@@ -178,7 +182,7 @@ body {
 .nav-menu .el-menu-item {
   height: 44px;
   margin: 4px 0;
-  border-radius: 8px;
+  border-radius: 7px;
   transition: background-color 180ms ease, transform 180ms ease, color 180ms ease;
 }
 .nav-menu .el-menu-item:hover {
@@ -186,8 +190,8 @@ body {
   transform: translateX(2px);
 }
 .nav-menu .el-menu-item.is-active {
-  background: linear-gradient(90deg, rgba(34, 197, 94, 0.92), rgba(22, 101, 52, 0.92));
-  box-shadow: inset 3px 0 0 #bbf7d0;
+  background: linear-gradient(90deg, rgba(31, 122, 77, 0.98), rgba(217, 154, 32, 0.86));
+  box-shadow: inset 3px 0 0 #fef3c7, 0 8px 18px rgba(2, 44, 34, 0.24);
 }
 .sidebar-footer {
   display: flex;
@@ -195,8 +199,9 @@ body {
   gap: 10px;
   margin: 12px;
   padding: 12px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   color: #e2e8f0;
 }
 .sidebar-footer img {
@@ -213,35 +218,44 @@ body {
 .sidebar-footer span { margin-top: 2px; font-size: 11px; color: #b6c7bc; }
 .header {
   height: 72px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08);
+  border-bottom: 1px solid rgba(31, 122, 77, 0.12);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
   padding: 0 24px;
 }
 .header h2 { font-size: 20px; color: var(--agri-ink); line-height: 1.3; }
 .header p { margin-top: 3px; color: var(--agri-muted); font-size: 12px; }
 .header-right { display: flex; align-items: center; gap: 12px; }
 .user-info { color: #334155; font-size: 14px; }
-.main-content { padding: 20px; overflow-y: auto; }
+.main-content {
+  padding: 20px;
+  overflow-y: auto;
+  background:
+    linear-gradient(90deg, rgba(31, 122, 77, 0.05) 0 1px, transparent 1px),
+    linear-gradient(180deg, rgba(31, 122, 77, 0.04) 0 1px, transparent 1px);
+  background-size: 28px 28px;
+}
 
 .el-card {
   border: 1px solid var(--agri-border);
-  border-radius: 8px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 30px rgba(24, 64, 45, 0.07);
   transition: box-shadow 180ms ease, transform 180ms ease, border-color 180ms ease;
 }
 .el-card:hover {
-  border-color: #b8d7c0;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.10);
+  border-color: #b6d9c0;
+  box-shadow: 0 16px 38px rgba(24, 64, 45, 0.11);
 }
 .el-card__header {
   padding: 15px 20px;
   font-weight: 700;
   color: #1f2937;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fbf9 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f6fbf7 100%);
 }
 .el-button {
   transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;

@@ -1,19 +1,17 @@
-version: '3.8'
-
 services:
   mysql:
     image: mysql:8.0
-    container_name: text-analysis-mysql
+    container_name: pest-monitor-mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-CHANGE_ME}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-text_analysis}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-pest_monitor_db}
       TZ: Asia/Shanghai
     ports:
-      - "${MYSQL_PORT:-3307}:3306"
+      - "${MYSQL_PORT:-3306}:3306"
     volumes:
-      - ./java/sql/init.sql:/docker-entrypoint-initdb.d/init.sql
-      - mysql_data:/var/lib/mysql
+      - ./java/sql/pest_monitor_init.sql:/docker-entrypoint-initdb.d/pest_monitor_init.sql:ro
+      - pest_monitor_mysql_data:/var/lib/mysql
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
 
 volumes:
-  mysql_data:
+  pest_monitor_mysql_data:

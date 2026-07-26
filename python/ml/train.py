@@ -62,7 +62,7 @@ def train_model(X_train, y_train, X_val, y_val, num_classes, model_path, epochs=
 
     train_loader = DataLoader(
         TensorDataset(torch.FloatTensor(X_train), torch.LongTensor(y_train)),
-        batch_size=16, shuffle=True
+        batch_size=16, shuffle=True, drop_last=True
     )
 
     best_acc = 0

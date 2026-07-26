@@ -10,7 +10,6 @@ import com.textanalysis.mapper.RawTextMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -39,7 +38,6 @@ public class AnalysisService {
     @Value("${ml.service.url}")
     private String mlServiceUrl;
 
-    @Cacheable(value = "analysisCache", key = "#text", unless = "#result == null")
     @SuppressWarnings("unchecked")
     public Map<String, Object> analyzeText(String text) {
         String url = mlServiceUrl + "/analyze";
